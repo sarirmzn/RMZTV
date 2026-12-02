@@ -124,10 +124,11 @@ public class MainActivity extends AppCompatActivity {
         List<AppModel> mainApps = new ArrayList<>();
 
         mainApps.add(new AppModel("TV+", "Canlı TV & Kanallar", TV_PLUS_PACKAGE, R.drawable.ic_tv));
+        mainApps.add(new AppModel("Netflix", "Dizi & Filmler", "com.netflix.ninja", R.drawable.ic_netflix));
         mainApps.add(new AppModel("YouTube", "Videolar & Müzik", "com.google.android.youtube.tv", R.drawable.ic_youtube));
         mainApps.add(new AppModel("Kick", "Canlı Yayınlar", "com.kick.mobile", R.drawable.ic_kick));
         mainApps.add(new AppModel("Ayarlar", "Cihaz & Ağ", "com.android.tv.settings", R.drawable.ic_settings));
-        mainApps.add(new AppModel("Uygulamalar", "Tüm Uygulamaları Gör", AppModel.TYPE_ALL_APPS, R.drawable.ic_apps));
+        mainApps.add(new AppModel("Uygulamalar", "Tüm Uygulamalar", AppModel.TYPE_ALL_APPS, R.drawable.ic_apps));
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         rvMainApps.setLayoutManager(layoutManager);
