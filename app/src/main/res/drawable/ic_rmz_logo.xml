@@ -1,0 +1,85 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Arka Plan Modern Parlayan Yuvarlak Kart -->
+    <path
+        android:pathData="M48,8 C68.99,8 86,25.01 86,46 C86,66.99 68.99,84 48,84 C27.01,84 10,66.99 10,46 C10,25.01 27.01,8 48,8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="135"
+                android:startColor="#1E293B"
+                android:centerColor="#0F172A"
+                android:endColor="#020617"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- TV Ekran Çerçevesi (Modern İnce Cam & Gradyan Hat) -->
+    <path
+        android:pathData="M23,24 L73,24 C76.31,24 79,26.69 79,30 L79,62 C79,65.31 76.31,68 73,68 L23,68 C19.69,68 17,65.31 17,62 L17,30 C17,26.69 19.69,24 23,24 Z"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:angle="90"
+                android:startColor="#38BDF8"
+                android:endColor="#818CF8"
+                android:type="linear" />
+        </aapt:attr>
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="135"
+                android:startColor="#1A2234"
+                android:endColor="#0B0F19"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- TV Standı / Tabanı -->
+    <path
+        android:pathData="M42,68 L54,68 L56,74 L40,74 Z"
+        android:fillColor="#38BDF8" />
+    <path
+        android:pathData="M35,74 L61,74"
+        android:strokeWidth="2"
+        android:strokeColor="#818CF8"
+        android:strokeLineCap="round" />
+
+    <!-- Ekran İçi Parlama / Dinamik Play & Sinyal İkonu (Modern Geometrik Tasarım) -->
+    <!-- Üçgen Oynat (Play) Şekli -->
+    <path
+        android:pathData="M37,36 L37,56 L53,46 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="45"
+                android:startColor="#06B6D4"
+                android:endColor="#3B82F6"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Sağdaki Dinamik Hızlı Yayın / Sinyal Çizgileri -->
+    <path
+        android:pathData="M58,38 C62,41 62,51 58,54"
+        android:strokeWidth="2.5"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M65,34 C71,39 71,53 65,58"
+        android:strokeWidth="2.5"
+        android:strokeColor="#818CF8"
+        android:strokeLineCap="round" />
+
+    <!-- Canlı Yayın Küçük İkaz / Güç Noktası -->
+    <path
+        android:pathData="M72,28 A2,2 0 1,1 72,28.01"
+        android:strokeWidth="2"
+        android:strokeColor="#F43F5E"
+        android:strokeLineCap="round" />
+
+</vector>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#08090E</color>
+    <color name="card_default">#10131E</color>
+    <color name="card_stroke_default">#1E2436</color>
+    <color name="card_focused">#182138</color>
+    <color name="card_stroke_focused">#3B82F6</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#8E9AB0</color>
+    <color name="accent_blue">#3B82F6</color>
+    <color name="accent_glow">#333B82F6</color>
+    <color name="banner_bg">#12192A</color>
+</resources>

@@ -1,0 +1,89 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Premium Koyu Sinematik Arka Plan -->
+    <path
+        android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="135"
+                android:startColor="#0B0F19"
+                android:centerColor="#0F172A"
+                android:endColor="#020617"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Arka Işık Efekti / Glow -->
+    <path
+        android:pathData="M160,35 C190,35 215,60 215,90 C215,120 190,145 160,145 C130,145 105,120 105,90 C105,60 130,35 160,35 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="0"
+                android:startColor="#0D38BDF8"
+                android:endColor="#15818CF8"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- TV Ekran Çerçevesi -->
+    <path
+        android:pathData="M125,55 L195,55 C199,55 202,58 202,62 L202,112 C202,116 199,119 195,119 L125,119 C121,119 118,116 118,112 L118,62 C118,58 121,55 125,55 Z"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:angle="90"
+                android:startColor="#38BDF8"
+                android:endColor="#818CF8"
+                android:type="linear" />
+        </aapt:attr>
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="135"
+                android:startColor="#1E293B"
+                android:endColor="#090D16"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- TV Taban Çizgisi -->
+    <path
+        android:pathData="M152,119 L168,119 L171,126 L149,126 Z"
+        android:fillColor="#38BDF8" />
+    <path
+        android:pathData="M142,126 L178,126"
+        android:strokeWidth="2.5"
+        android:strokeColor="#818CF8"
+        android:strokeLineCap="round" />
+
+    <!-- Dinamik Play (Oynat) Üçgeni -->
+    <path
+        android:pathData="M147,73 L147,101 L169,87 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:angle="45"
+                android:startColor="#06B6D4"
+                android:endColor="#3B82F6"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Sinyal Dalgaları -->
+    <path
+        android:pathData="M176,77 C181,81 181,93 176,97"
+        android:strokeWidth="3"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M184,72 C191,78 191,96 184,102"
+        android:strokeWidth="3"
+        android:strokeColor="#818CF8"
+        android:strokeLineCap="round" />
+
+</vector>
