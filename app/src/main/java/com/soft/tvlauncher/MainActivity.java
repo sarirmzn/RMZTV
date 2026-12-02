@@ -202,7 +202,7 @@ public class MainActivity extends AppCompatActivity {
         mainApps.add(new AppModel("Ayarlar", "Cihaz & Ağ", "com.android.tv.settings", R.drawable.ic_settings));
         mainApps.add(new AppModel("Uygulamalar", "Tüm Uygulamalar", AppModel.TYPE_ALL_APPS, R.drawable.ic_apps));
 
-        LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        GridLayoutManager layoutManager = new GridLayoutManager(this, 6);
         rvMainApps.setLayoutManager(layoutManager);
 
         AppAdapter adapter = new AppAdapter(mainApps, app -> {

@@ -3,7 +3,7 @@ package com.soft.tvlauncher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -47,23 +47,23 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.ViewHolder> {
 
         holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
-                v.animate()
-                        .scaleX(1.09f)
-                        .scaleY(1.09f)
-                        .setDuration(150)
-                        .setInterpolator(new DecelerateInterpolator())
+                holder.iconContainer.animate()
+                        .scaleX(1.16f)
+                        .scaleY(1.16f)
+                        .setDuration(170)
+                        .setInterpolator(new OvershootInterpolator(1.2f))
                         .start();
-                v.setElevation(18f);
+                holder.iconContainer.setElevation(20f);
                 holder.title.setTextColor(0xFFFFFFFF);
             } else {
-                v.animate()
+                holder.iconContainer.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
                         .setDuration(150)
-                        .setInterpolator(new DecelerateInterpolator())
+                        .setInterpolator(new OvershootInterpolator(0.8f))
                         .start();
-                v.setElevation(0f);
-                holder.title.setTextColor(0xFFE2E8F0);
+                holder.iconContainer.setElevation(4f);
+                holder.title.setTextColor(0xFFCBD5E1);
             }
         });
 
@@ -80,12 +80,14 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.ViewHolder> {
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        View iconContainer;
         ImageView icon;
         TextView title;
         TextView subtitle;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            iconContainer = itemView.findViewById(R.id.icon_container);
             icon = itemView.findViewById(R.id.app_icon);
             title = itemView.findViewById(R.id.app_title);
             subtitle = itemView.findViewById(R.id.app_subtitle);
