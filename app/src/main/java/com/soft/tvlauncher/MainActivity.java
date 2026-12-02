@@ -66,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
     private static boolean hasAutoLaunchedOnce = false;
 
     private BroadcastReceiver screenReceiver;
+    private BroadcastReceiver packageReceiver;
 
     private final Handler networkCheckHandler = new Handler(Looper.getMainLooper());
     private final Handler splashHandler = new Handler(Looper.getMainLooper());
@@ -95,6 +96,25 @@ public class MainActivity extends AppCompatActivity {
         setupRestartButton();
         setupAllAppsDrawer();
         registerScreenStateReceiver();
+        registerPackageReceiver();
+    }
+
+    private void registerPackageReceiver() {
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        filter.addDataScheme("package");
+        packageReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                runOnUiThread(() -> {
+                    setupMainApps();
+                    setupAllAppsDrawer();
+                });
+            }
+        };
+        registerReceiver(packageReceiver, filter);
     }
 
     private void registerScreenStateReceiver() {
@@ -120,13 +140,65 @@ public class MainActivity extends AppCompatActivity {
         registerReceiver(screenReceiver, filter);
     }
 
-    private void setupMainApps() {
-        List<AppModel> mainApps = new ArrayList<>();
+    private List<AppModel> queryInstalledApps() {
+        PackageManager pm = getPackageManager();
+        List<AppModel> result = new ArrayList<>();
+        Set<String> addedPackages = new HashSet<>();
 
-        mainApps.add(new AppModel("TV+", "Canlı TV & Kanallar", TV_PLUS_PACKAGE, R.drawable.ic_tv));
-        mainApps.add(new AppModel("Netflix", "Dizi & Filmler", "com.netflix.ninja", R.drawable.ic_netflix));
-        mainApps.add(new AppModel("YouTube", "Videolar & Müzik", "com.google.android.youtube.tv", R.drawable.ic_youtube));
-        mainApps.add(new AppModel("Kick", "Canlı Yayınlar", "com.kick.mobile", R.drawable.ic_kick));
+        Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
+        leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        List<ResolveInfo> activities = new ArrayList<>(pm.queryIntentActivities(leanbackIntent, 0));
+
+        Intent launcherIntent = new Intent(Intent.ACTION_MAIN, null);
+        launcherIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+        activities.addAll(pm.queryIntentActivities(launcherIntent, 0));
+
+        for (ResolveInfo ri : activities) {
+            String pkg = ri.activityInfo.packageName;
+            if (!pkg.equals(getPackageName()) && !addedPackages.contains(pkg)) {
+                addedPackages.add(pkg);
+                String label = ri.loadLabel(pm).toString();
+                result.add(new AppModel(label, pkg, pkg, ri.loadIcon(pm)));
+            }
+        }
+
+        Collections.sort(result, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
+        return result;
+    }
+
+    private void setupMainApps() {
+        List<AppModel> installedApps = queryInstalledApps();
+        List<AppModel> mainApps = new ArrayList<>();
+        Set<String> addedToDashboard = new HashSet<>();
+
+        // Öncelikli uygulamalar (yüklüyse gerçek logolarıyla en başa eklenir)
+        String[][] prioritySpecs = {
+            {TV_PLUS_PACKAGE, "TV+", "Canlı TV & Kanallar"},
+            {"com.netflix.ninja", "Netflix", "Dizi & Filmler"},
+            {"com.google.android.youtube.tv", "YouTube", "Videolar & Müzik"},
+            {"com.kick.mobile", "Kick", "Canlı Yayınlar"}
+        };
+
+        for (String[] spec : prioritySpecs) {
+            for (AppModel app : installedApps) {
+                if (spec[0].equals(app.getPackageName())) {
+                    mainApps.add(new AppModel(spec[1], spec[2], app.getPackageName(), app.getIcon()));
+                    addedToDashboard.add(app.getPackageName());
+                    break;
+                }
+            }
+        }
+
+        // Cihaza yüklenen diğer tüm uygulamaları da gerçek logolarıyla otomatik ekle
+        for (AppModel app : installedApps) {
+            String pkg = app.getPackageName();
+            if (!addedToDashboard.contains(pkg) && !"com.android.tv.settings".equals(pkg)) {
+                mainApps.add(new AppModel(app.getTitle(), "Uygulama", pkg, app.getIcon()));
+                addedToDashboard.add(pkg);
+            }
+        }
+
+        // Sistem & Tüm Uygulamalar Tablosu
         mainApps.add(new AppModel("Ayarlar", "Cihaz & Ağ", "com.android.tv.settings", R.drawable.ic_settings));
         mainApps.add(new AppModel("Uygulamalar", "Tüm Uygulamalar", AppModel.TYPE_ALL_APPS, R.drawable.ic_apps));
 
@@ -199,29 +271,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupAllAppsDrawer() {
-        PackageManager pm = getPackageManager();
-        List<AppModel> allAppsList = new ArrayList<>();
-        Set<String> addedPackages = new HashSet<>();
-
-        Intent intent = new Intent(Intent.ACTION_MAIN, null);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-
-        List<ResolveInfo> activities = pm.queryIntentActivities(intent, 0);
-
-        Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
-        leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        activities.addAll(pm.queryIntentActivities(leanbackIntent, 0));
-
-        for (ResolveInfo ri : activities) {
-            String pkg = ri.activityInfo.packageName;
-            if (!pkg.equals(getPackageName()) && !addedPackages.contains(pkg)) {
-                addedPackages.add(pkg);
-                String label = ri.loadLabel(pm).toString();
-                allAppsList.add(new AppModel(label, pkg, pkg, ri.loadIcon(pm)));
-            }
-        }
-
-        Collections.sort(allAppsList, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
+        List<AppModel> allAppsList = queryInstalledApps();
 
         rvAllApps.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
         AppTableAdapter allAppsAdapter = new AppTableAdapter(allAppsList, app -> {
@@ -534,6 +584,11 @@ public class MainActivity extends AppCompatActivity {
         if (screenReceiver != null) {
             try {
                 unregisterReceiver(screenReceiver);
+            } catch (Exception ignored) {}
+        }
+        if (packageReceiver != null) {
+            try {
+                unregisterReceiver(packageReceiver);
             } catch (Exception ignored) {}
         }
         splashHandler.removeCallbacksAndMessages(null);
