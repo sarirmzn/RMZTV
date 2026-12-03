@@ -8,12 +8,8 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.ConnectivityManager;
-import android.net.LinkAddress;
-import android.net.LinkProperties;
-import android.net.Network;
 import android.net.NetworkInfo;
-import android.net.wifi.WifiManager;
-import android.os.Build;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -31,9 +27,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -45,11 +38,9 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvMainApps;
     private View allAppsContainer;
     private RecyclerView rvAllApps;
-    private TextView tvDeviceIp;
     private View autoLaunchBanner;
     private TextView autoLaunchText;
     private View btnRestart;
-    private TextView restartText;
 
     // Açılış Splash Ekranı
     private FrameLayout splashOverlay;
@@ -81,12 +72,10 @@ public class MainActivity extends AppCompatActivity {
         rvMainApps = findViewById(R.id.rv_main_apps);
         allAppsContainer = findViewById(R.id.all_apps_container);
         rvAllApps = findViewById(R.id.rv_all_apps);
-        tvDeviceIp = findViewById(R.id.tv_device_ip);
         autoLaunchBanner = findViewById(R.id.auto_launch_banner);
         autoLaunchText = findViewById(R.id.auto_launch_text);
 
         btnRestart = findViewById(R.id.btn_restart);
-        restartText = findViewById(R.id.restart_text);
 
         splashOverlay = findViewById(R.id.splash_overlay);
         splashContent = findViewById(R.id.splash_content);
@@ -108,10 +97,7 @@ public class MainActivity extends AppCompatActivity {
         packageReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                runOnUiThread(() -> {
-                    setupMainApps();
-                    setupAllAppsDrawer();
-                });
+                runOnUiThread(() -> setupAllAppsDrawer());
             }
         };
         registerReceiver(packageReceiver, filter);
@@ -140,69 +126,17 @@ public class MainActivity extends AppCompatActivity {
         registerReceiver(screenReceiver, filter);
     }
 
-    private List<AppModel> queryInstalledApps() {
-        PackageManager pm = getPackageManager();
-        List<AppModel> result = new ArrayList<>();
-        Set<String> addedPackages = new HashSet<>();
-
-        Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
-        leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        List<ResolveInfo> activities = new ArrayList<>(pm.queryIntentActivities(leanbackIntent, 0));
-
-        Intent launcherIntent = new Intent(Intent.ACTION_MAIN, null);
-        launcherIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-        activities.addAll(pm.queryIntentActivities(launcherIntent, 0));
-
-        for (ResolveInfo ri : activities) {
-            String pkg = ri.activityInfo.packageName;
-            if (!pkg.equals(getPackageName()) && !addedPackages.contains(pkg)) {
-                addedPackages.add(pkg);
-                String label = ri.loadLabel(pm).toString();
-                result.add(new AppModel(label, pkg, pkg, ri.loadIcon(pm)));
-            }
-        }
-
-        Collections.sort(result, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
-        return result;
-    }
-
     private void setupMainApps() {
-        List<AppModel> installedApps = queryInstalledApps();
         List<AppModel> mainApps = new ArrayList<>();
-        Set<String> addedToDashboard = new HashSet<>();
 
-        // Öncelikli uygulamalar (yüklüyse gerçek logolarıyla en başa eklenir)
-        String[][] prioritySpecs = {
-            {TV_PLUS_PACKAGE, "TV+", "Canlı TV & Kanallar"},
-            {"com.netflix.ninja", "Netflix", "Dizi & Filmler"},
-            {"com.google.android.youtube.tv", "YouTube", "Videolar & Müzik"},
-            {"com.kick.mobile", "Kick", "Canlı Yayınlar"}
-        };
-
-        for (String[] spec : prioritySpecs) {
-            for (AppModel app : installedApps) {
-                if (spec[0].equals(app.getPackageName())) {
-                    mainApps.add(new AppModel(spec[1], spec[2], app.getPackageName(), app.getIcon()));
-                    addedToDashboard.add(app.getPackageName());
-                    break;
-                }
-            }
-        }
-
-        // Cihaza yüklenen diğer tüm uygulamaları da gerçek logolarıyla otomatik ekle
-        for (AppModel app : installedApps) {
-            String pkg = app.getPackageName();
-            if (!addedToDashboard.contains(pkg) && !"com.android.tv.settings".equals(pkg)) {
-                mainApps.add(new AppModel(app.getTitle(), "Uygulama", pkg, app.getIcon()));
-                addedToDashboard.add(pkg);
-            }
-        }
-
-        // Sistem & Tüm Uygulamalar Tablosu
-        mainApps.add(new AppModel("Ayarlar", "Cihaz & Ağ", "com.android.tv.settings", R.drawable.ic_settings));
+        mainApps.add(new AppModel("TV+", "Canlı TV & Kanallar", TV_PLUS_PACKAGE, R.drawable.ic_tv));
+        mainApps.add(new AppModel("Netflix", "Dizi & Filmler", "com.netflix.ninja", R.drawable.ic_netflix));
+        mainApps.add(new AppModel("YouTube", "Videolar & Müzik", "com.google.android.youtube.tv", R.drawable.ic_youtube));
+        mainApps.add(new AppModel("Kick", "Canlı Yayınlar", "com.kick.mobile", R.drawable.ic_kick));
         mainApps.add(new AppModel("Uygulamalar", "Tüm Uygulamalar", AppModel.TYPE_ALL_APPS, R.drawable.ic_apps));
+        mainApps.add(new AppModel("Ayarlar", "Cihaz & Ağ", "com.android.tv.settings", R.drawable.ic_settings));
 
-        GridLayoutManager layoutManager = new GridLayoutManager(this, 6);
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         rvMainApps.setLayoutManager(layoutManager);
 
         AppAdapter adapter = new AppAdapter(mainApps, app -> {
@@ -238,15 +172,9 @@ public class MainActivity extends AppCompatActivity {
         if (btnRestart != null) {
             btnRestart.setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) {
-                    v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(120).start();
-                    if (restartText != null) {
-                        restartText.setTextColor(0xFFFFFFFF);
-                    }
+                    v.animate().scaleX(1.10f).scaleY(1.10f).setDuration(110).start();
                 } else {
-                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(120).start();
-                    if (restartText != null) {
-                        restartText.setTextColor(getResources().getColor(R.color.text_secondary));
-                    }
+                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(110).start();
                 }
             });
 
@@ -271,15 +199,58 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupAllAppsDrawer() {
-        List<AppModel> allAppsList = queryInstalledApps();
+        PackageManager pm = getPackageManager();
+        List<AppModel> allAppsList = new ArrayList<>();
+        Set<String> addedPackages = new HashSet<>();
 
-        rvAllApps.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
-        AppTableAdapter allAppsAdapter = new AppTableAdapter(allAppsList, app -> {
+        Intent intent = new Intent(Intent.ACTION_MAIN, null);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> activities = new ArrayList<>(pm.queryIntentActivities(intent, 0));
+
+        Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
+        leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        activities.addAll(pm.queryIntentActivities(leanbackIntent, 0));
+
+        for (ResolveInfo ri : activities) {
+            String pkg = ri.activityInfo.packageName;
+            if (!pkg.equals(getPackageName()) && !addedPackages.contains(pkg)) {
+                addedPackages.add(pkg);
+                String label = ri.loadLabel(pm).toString();
+                allAppsList.add(new AppModel(label, pkg, pkg, ri.loadIcon(pm)));
+            }
+        }
+
+        Collections.sort(allAppsList, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
+
+        rvAllApps.setLayoutManager(new GridLayoutManager(this, 5));
+        AppAdapter allAppsAdapter = new AppAdapter(allAppsList, app -> {
             hasAutoLaunchedOnce = true;
             hideAllAppsDrawer();
-            launchApp(app.getPackageName());
+            openPlayStore(app.getPackageName());
         });
         rvAllApps.setAdapter(allAppsAdapter);
+    }
+
+    private void openPlayStore(String packageName) {
+        if ("com.android.vending".equals(packageName)) {
+            launchApp(packageName);
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName));
+            intent.setPackage("com.android.vending");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            try {
+                Intent webIntent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + packageName));
+                webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(webIntent);
+            } catch (Exception e2) {
+                Toast.makeText(this, "Play Store sayfası açılamadı!", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private boolean isNetworkConnected() {
@@ -462,56 +433,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private String getDeviceIpAddress() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-                if (cm != null) {
-                    Network activeNetwork = cm.getActiveNetwork();
-                    if (activeNetwork != null) {
-                        LinkProperties lp = cm.getLinkProperties(activeNetwork);
-                        if (lp != null) {
-                            for (LinkAddress la : lp.getLinkAddresses()) {
-                                InetAddress addr = la.getAddress();
-                                if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                                    return addr.getHostAddress();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-
-        try {
-            for (NetworkInterface iface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (iface.isLoopback() || !iface.isUp()) continue;
-                for (InetAddress addr : Collections.list(iface.getInetAddresses())) {
-                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                        return addr.getHostAddress();
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-
-        try {
-            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-            if (wm != null) {
-                int ipInt = wm.getConnectionInfo().getIpAddress();
-                if (ipInt != 0) {
-                    return (ipInt & 0xff) + "." + ((ipInt >> 8) & 0xff) + "."
-                            + ((ipInt >> 16) & 0xff) + "." + ((ipInt >> 24) & 0xff);
-                }
-            }
-        } catch (Exception ignored) {}
-
-        return "Bağlı değil";
-    }
-
     private void showAllAppsDrawer() {
-        if (tvDeviceIp != null) {
-            tvDeviceIp.setText("IP: " + getDeviceIpAddress());
-        }
+        setupAllAppsDrawer();
         allAppsContainer.setVisibility(View.VISIBLE);
         allAppsContainer.setAlpha(0f);
         allAppsContainer.animate().alpha(1f).setDuration(200).start();
