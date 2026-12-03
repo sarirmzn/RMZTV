@@ -155,22 +155,22 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Sağ Alt Köşe: Sadece İkon Yeniden Başlat Butonu -->
+    <!-- Sağ Alt Köşe: Küçük Sadece İkon Yeniden Başlat Butonu -->
     <FrameLayout
         android:id="@+id/btn_restart"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="44dp"
-        android:layout_marginBottom="22dp"
+        android:layout_marginEnd="40dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/bg_button_restart"
         android:clickable="true"
         android:focusable="true">
 
         <ImageView
             android:id="@+id/restart_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
             android:layout_gravity="center"
             android:contentDescription="Yeniden Başlat"
             android:src="@drawable/ic_restart" />
@@ -191,7 +191,7 @@
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="14dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -229,8 +229,66 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_divider_fade" />
+
+        <!-- Tablo Sütun Başlıkları -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp">
+
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="#"
+                android:textColor="#FF64748B"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="İKON"
+                android:textColor="#FF64748B"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.2"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="UYGULAMA ADI"
+                android:textColor="#FF64748B"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.4"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="PAKET KİMLİĞİ"
+                android:textColor="#FF64748B"
+                android:textSize="10.5sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="İŞLEM"
+                android:textColor="#FF64748B"
+                android:textSize="10.5sp" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_all_apps"

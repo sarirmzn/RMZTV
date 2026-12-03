@@ -23,7 +23,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -222,8 +221,8 @@ public class MainActivity extends AppCompatActivity {
 
         Collections.sort(allAppsList, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
 
-        rvAllApps.setLayoutManager(new GridLayoutManager(this, 5));
-        AppAdapter allAppsAdapter = new AppAdapter(allAppsList, app -> {
+        rvAllApps.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
+        AppTableAdapter allAppsAdapter = new AppTableAdapter(allAppsList, app -> {
             hasAutoLaunchedOnce = true;
             hideAllAppsDrawer();
             openPlayStore(app.getPackageName());
