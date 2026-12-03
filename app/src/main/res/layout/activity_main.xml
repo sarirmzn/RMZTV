@@ -155,22 +155,23 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Sağ Alt Köşe: Küçük Sadece İkon Yeniden Başlat Butonu -->
+    <!-- Sağ Alt Köşe: Minimal Sadece İkon Yeniden Başlat Butonu -->
     <FrameLayout
         android:id="@+id/btn_restart"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="40dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="16dp"
+        android:alpha="0.45"
         android:background="@drawable/bg_button_restart"
         android:clickable="true"
         android:focusable="true">
 
         <ImageView
             android:id="@+id/restart_icon"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
             android:layout_gravity="center"
             android:contentDescription="Yeniden Başlat"
             android:src="@drawable/ic_restart" />
